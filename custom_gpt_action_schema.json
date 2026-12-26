@@ -62,7 +62,7 @@
           "Simulation"
         ],
         "summary": "Execute EGS simulation",
-        "description": "Executes an Enhanced Geothermal Systems (EGS / GEOPHIRES 2) simulation.\nComputes LCOE ($/MWh), Net Power (MWe), CAPEX, OPEX, and reservoir temperatures.",
+        "description": "Executes an Enhanced Geothermal Systems (EGS) simulation.\nComputes LCOE ($/MWh), Net Power (MWe), CAPEX, OPEX, and reservoir temperatures.",
         "operationId": "runEgsSimulation",
         "requestBody": {
           "content": {
@@ -104,7 +104,7 @@
           "Simulation"
         ],
         "summary": "Execute AGS / Closed-Loop simulation",
-        "description": "Executes an Advanced Geothermal Systems (AGS / GEOPHIRES-X) simulation.\nComputes closed-loop conduction heat extraction and power output.",
+        "description": "Executes an Advanced Geothermal Systems (AGS / Closed-Loop) simulation.\nComputes closed-loop conduction heat extraction and power output.",
         "operationId": "runAgsSimulation",
         "requestBody": {
           "content": {

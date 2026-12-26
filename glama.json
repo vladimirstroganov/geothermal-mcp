@@ -3,7 +3,7 @@
   "name": "geothermal-simulation-server",
   "displayName": "Geothermal Simulation Engine (EGS & AGS)",
   "version": "1.0.0",
-  "description": "Enterprise-grade thermodynamic and techno-economic geothermal modeling service. Runs monolithic GEOPHIRES 2 for Enhanced Geothermal Systems (EGS) and GEOPHIRES-X for Advanced Geothermal Systems (AGS Closed-Loop), delivering LCOE, net power, CAPEX, and thermal drawdown projections.",
+  "description": "Enterprise-grade thermodynamic and techno-economic geothermal modeling service. Runs Enhanced Geothermal Systems (EGS) and Advanced Geothermal Systems (AGS / Closed-Loop), delivering LCOE, net power, CAPEX, and thermal drawdown projections.",
   "author": "Geothermal Radar Team",
   "maintainers": [
     "geothermal-radar"
@@ -43,11 +43,11 @@
   "tools": [
     {
       "name": "run_egs_simulation",
-      "description": "Simulate an Enhanced Geothermal System (EGS) using the monolithic GEOPHIRES 2 engine. Computes reservoir thermal drawdown, net power output (MWe), capital expenditure (CAPEX), and Levelized Cost of Electricity (LCOE in USD/MWh)."
+      "description": "Simulate an Enhanced Geothermal System (EGS) using the monolithic EGS engine. Computes reservoir thermal drawdown, net power output (MWe), capital expenditure (CAPEX), and Levelized Cost of Electricity (LCOE in USD/MWh)."
     },
     {
       "name": "run_ags_simulation",
-      "description": "Simulate an Advanced Geothermal System (AGS / Closed-Loop) using GEOPHIRES-X. Computes closed-loop conduction heat extraction from deep U-tube or Coaxial sealed boreholes circulating Water or supercritical CO2 without hydraulic fracturing."
+      "description": "Simulate an Advanced Geothermal System (AGS / Closed-Loop). Computes closed-loop conduction heat extraction from deep U-tube or Coaxial sealed boreholes circulating Water or supercritical CO2 without hydraulic fracturing."
     },
     {
       "name": "run_pipeline_custom",

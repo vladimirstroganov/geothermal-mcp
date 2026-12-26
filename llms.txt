@@ -1,6 +1,6 @@
 # Geothermal Simulation Engine (EGS & AGS) - MCP & REST API
 
-> Decoupled thermodynamic and techno-economic simulation service powered by monolithic GEOPHIRES v2.0 (Enhanced Geothermal Systems) and GEOPHIRES-X (Advanced Closed-Loop Geothermal Systems). Computes net electricity output (MWe), thermal output (MWth), capital expenditure (CAPEX), operational expenditure (OPEX), Levelized Cost of Electricity (LCOE in USD/MWh), Levelized Cost of Heat (LCOH in USD/MMBTU), and subsurface temperature drawdown.
+> Decoupled thermodynamic and techno-economic simulation service powered by Enhanced Geothermal Systems (EGS) and Advanced Closed-Loop Geothermal Systems (AGS). Computes net electricity output (MWe), thermal output (MWth), capital expenditure (CAPEX), operational expenditure (OPEX), Levelized Cost of Electricity (LCOE in USD/MWh), Levelized Cost of Heat (LCOH in USD/MMBTU), and subsurface temperature drawdown.
 
 This service exposes identical capabilities simultaneously over the Model Context Protocol (MCP) and OpenAPI 3.1 REST endpoints, allowing AI assistants, engineering agents, and scientific workflows to run validated physics-based geothermal simulations.
 
@@ -17,7 +17,7 @@ This service exposes identical capabilities simultaneously over the Model Contex
 
 ## Simulation Engines
 
-### 1. Enhanced Geothermal Systems (EGS / GEOPHIRES v2.0)
+### 1. Enhanced Geothermal Systems (EGS)
 - **Physical Model**: Hydro-sheared fractured subsurface reservoir stimulation, coupled heat extraction decline, surface ORC/Flash conversion cycles, and discounted cash-flow techno-economics.
 - **MCP Tool**: `run_egs_simulation`
 - **REST Endpoint**: `POST /api/v1/simulate/egs`
@@ -30,7 +30,7 @@ This service exposes identical capabilities simultaneously over the Model Contex
   - `end_use`: int, 1 to 2 (default: 1; 1=Electricity, 2=Direct Use Heat)
   - `include_timeseries`: bool (default: false)
 
-### 2. Advanced Geothermal Systems (AGS / Closed-Loop GEOPHIRES-X)
+### 2. Advanced Geothermal Systems (AGS / Closed-Loop)
 - **Physical Model**: Conductive heat extraction in sealed deep closed-loop boreholes without hydraulic stimulation, supporting Water or supercritical CO2 (sCO2) working fluids.
 - **MCP Tool**: `run_ags_simulation`
 - **REST Endpoint**: `POST /api/v1/simulate/ags`
