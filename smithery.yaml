@@ -1,0 +1,82 @@
+# Smithery.ai Model Context Protocol (MCP) Server Manifest
+# Schema: https://smithery.ai/docs/manifest
+name: geothermal-simulation-server
+version: 1.0.0
+description: Professional thermodynamic and techno-economic simulation engine for Enhanced Geothermal Systems (EGS) and Advanced Geothermal Systems (AGS / Closed-Loop).
+author: Geothermal Radar Team
+homepage: https://geothermalradar.com/mcp
+repository: https://github.com/PasportnikovIvan/geothermal-mcp
+license: MIT
+keywords:
+  - geothermal
+  - simulation
+  - thermodynamics
+  - clean-tech
+  - energy
+  - egs
+  - ags
+  - geophires
+  - mcp
+
+# Command configuration for local client installations (Claude Desktop, Cursor, Antigravity)
+startCommand:
+  type: stdio
+  command: python
+  args:
+    - "-m"
+    - "proxy_stdio"
+  env:
+    PYTHONUNBUFFERED: "1"
+    RATE_LIMIT_PER_MINUTE: "60"
+    MAX_CONCURRENT_SIMULATIONS: "4"
+  commandFunction: |-
+    (config) => ({
+      command: 'python',
+      args: ['-m', 'proxy_stdio'],
+      env: {
+        PYTHONUNBUFFERED: '1',
+        RATE_LIMIT_PER_MINUTE: String(config.rateLimitPerMinute ?? 60),
+        MAX_CONCURRENT_SIMULATIONS: String(config.maxConcurrentSimulations ?? 4),
+        SIMULATION_TIMEOUT_SECONDS: String(config.timeoutSeconds ?? 120.0)
+      }
+    })
+  configSchema:
+    type: object
+    properties:
+      rateLimitPerMinute:
+        type: integer
+        default: 60
+        description: Maximum simulation requests per minute per client identifier
+      maxConcurrentSimulations:
+        type: integer
+        default: 4
+        description: Maximum simultaneous simulation subprocesses allowed
+      timeoutSeconds:
+        type: number
+        default: 120.0
+        description: Default simulation execution timeout in seconds
+    additionalProperties: false
+
+# Root configSchema for top-level Smithery schema compliance
+configSchema:
+  type: object
+  properties:
+    rateLimitPerMinute:
+      type: integer
+      default: 60
+      description: Maximum simulation requests per minute per client identifier
+    maxConcurrentSimulations:
+      type: integer
+      default: 4
+      description: Maximum simultaneous simulation subprocesses allowed
+    timeoutSeconds:
+      type: number
+      default: 120.0
+      description: Default simulation execution timeout in seconds
+  additionalProperties: false
+
+# Remote connection endpoint for cloud-hosted deployments
+remote:
+  url: "https://mcp.geothermalradar.com/sse"
+  type: sse
+

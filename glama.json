@@ -1,0 +1,61 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "name": "geothermal-simulation-server",
+  "displayName": "Geothermal Simulation Engine (EGS & AGS)",
+  "version": "1.0.0",
+  "description": "Enterprise-grade thermodynamic and techno-economic geothermal modeling service. Runs monolithic GEOPHIRES 2 for Enhanced Geothermal Systems (EGS) and GEOPHIRES-X for Advanced Geothermal Systems (AGS Closed-Loop), delivering LCOE, net power, CAPEX, and thermal drawdown projections.",
+  "author": "Geothermal Radar Team",
+  "maintainers": [
+    "geothermal-radar"
+  ],
+  "homepage": "https://geothermalradar.com/mcp",
+  "repository": "https://github.com/PasportnikovIvan/geothermal-mcp",
+  "license": "MIT",
+  "tags": [
+    "geothermal",
+    "simulation",
+    "thermodynamics",
+    "clean-tech",
+    "energy",
+    "renewables",
+    "egs",
+    "ags",
+    "mcp"
+  ],
+  "transports": [
+    {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "proxy_stdio"
+      ]
+    },
+    {
+      "type": "sse",
+      "url": "https://mcp.geothermalradar.com/sse"
+    },
+    {
+      "type": "http",
+      "url": "https://mcp.geothermalradar.com/mcp"
+    }
+  ],
+  "tools": [
+    {
+      "name": "run_egs_simulation",
+      "description": "Simulate an Enhanced Geothermal System (EGS) using the monolithic GEOPHIRES 2 engine. Computes reservoir thermal drawdown, net power output (MWe), capital expenditure (CAPEX), and Levelized Cost of Electricity (LCOE in USD/MWh)."
+    },
+    {
+      "name": "run_ags_simulation",
+      "description": "Simulate an Advanced Geothermal System (AGS / Closed-Loop) using GEOPHIRES-X. Computes closed-loop conduction heat extraction from deep U-tube or Coaxial sealed boreholes circulating Water or supercritical CO2 without hydraulic fracturing."
+    },
+    {
+      "name": "run_pipeline_custom",
+      "description": "Execute an arbitrary parameter dictionary against either the EGS or AGS simulation engine with custom thermodynamic configurations."
+    },
+    {
+      "name": "get_model_metadata",
+      "description": "Get descriptive metadata, physical units, parameter boundaries, and scientific literature references for geothermal simulation models."
+    }
+  ]
+}

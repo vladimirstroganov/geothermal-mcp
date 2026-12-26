@@ -1,0 +1,90 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server.json",
+  "name": "io.github.geothermal-radar/geothermal-simulation-server",
+  "title": "Geothermal Simulation Engine (EGS & AGS)",
+  "description": "Decoupled thermodynamic and techno-economic geothermal modeling service running headless GEOPHIRES 2 (Enhanced Geothermal Systems) and GEOPHIRES-X (Advanced Closed-Loop Geothermal Systems). Computes LCOE, net electricity output (MWe), thermal output (MWth), CAPEX, OPEX, and reservoir temperature drawdown.",
+  "version": "1.0.0",
+  "websiteUrl": "https://geothermalradar.com/mcp",
+  "repository": {
+    "url": "https://github.com/PasportnikovIvan/geothermal-mcp",
+    "source": "github"
+  },
+  "license": "MIT",
+  "keywords": [
+    "geothermal",
+    "simulation",
+    "thermodynamics",
+    "egs",
+    "ags",
+    "geophires",
+    "clean-tech",
+    "energy",
+    "lcoe",
+    "mcp"
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.geothermalradar.com/mcp"
+    },
+    {
+      "type": "sse",
+      "url": "https://mcp.geothermalradar.com/sse"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "geothermal-mcp-server",
+      "version": "1.0.0",
+      "runtimeHint": "python",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "-m"
+        },
+        {
+          "type": "positional",
+          "value": "proxy_stdio"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "RATE_LIMIT_PER_MINUTE",
+          "description": "Maximum simulation requests per minute per client identifier",
+          "isRequired": false,
+          "format": "number",
+          "default": "60"
+        },
+        {
+          "name": "MAX_CONCURRENT_SIMULATIONS",
+          "description": "Maximum simultaneous simulation subprocesses allowed",
+          "isRequired": false,
+          "format": "number",
+          "default": "4"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "run_egs_simulation",
+      "description": "Simulate an Enhanced Geothermal System (EGS) using the monolithic GEOPHIRES 2 engine. Computes reservoir thermal drawdown, net power output (MWe), thermal output (MWth), capital expenditure (CAPEX), and Levelized Cost of Electricity (LCOE in USD/MWh)."
+    },
+    {
+      "name": "run_ags_simulation",
+      "description": "Simulate an Advanced Geothermal System (AGS / Closed-Loop) using GEOPHIRES-X. Computes closed-loop conduction heat extraction from deep U-tube or Coaxial sealed boreholes circulating Water or supercritical CO2 without hydraulic fracturing."
+    },
+    {
+      "name": "run_pipeline_custom",
+      "description": "Execute an arbitrary parameter dictionary against either the EGS or AGS simulation engine with custom thermodynamic and financial configurations."
+    },
+    {
+      "name": "get_model_metadata",
+      "description": "Get comprehensive metadata describing available geothermal simulation models, physical parameter bounds, measurement units, and scientific literature references."
+    }
+  ]
+}

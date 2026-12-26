@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geothermal-mcp-server"
+version = "1.0.0"
+description = "Thin MCP stdio proxy connecting AI clients to the hosted Geothermal Radar EGS & AGS simulation API."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=2.0.0,<3.0.0",
+    "httpx>=0.27.0,<0.29.0",
+]
+
+[project.urls]
+Homepage = "https://geothermalradar.com/mcp"
+Documentation = "https://mcp.geothermalradar.com/docs"
+
+[project.scripts]
+geothermal-mcp-proxy = "proxy_stdio:main"
+
+[tool.setuptools]
+py-modules = ["proxy_stdio"]

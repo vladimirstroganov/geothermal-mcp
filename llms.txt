@@ -1,0 +1,85 @@
+# Geothermal Simulation Engine (EGS & AGS) - MCP & REST API
+
+> Decoupled thermodynamic and techno-economic simulation service powered by monolithic GEOPHIRES v2.0 (Enhanced Geothermal Systems) and GEOPHIRES-X (Advanced Closed-Loop Geothermal Systems). Computes net electricity output (MWe), thermal output (MWth), capital expenditure (CAPEX), operational expenditure (OPEX), Levelized Cost of Electricity (LCOE in USD/MWh), Levelized Cost of Heat (LCOH in USD/MMBTU), and subsurface temperature drawdown.
+
+This service exposes identical capabilities simultaneously over the Model Context Protocol (MCP) and OpenAPI 3.1 REST endpoints, allowing AI assistants, engineering agents, and scientific workflows to run validated physics-based geothermal simulations.
+
+## Connection & Discovery Endpoints
+
+- MCP Streamable HTTP Transport: `/mcp`
+- MCP Server-Sent Events (SSE) Transport: `/sse` (with message post endpoint `/messages`)
+- MCP Auto-Discovery Metadata: `/.well-known/mcp.json`
+- OpenAPI 3.1 Specification: `/openapi.json`
+- Interactive Swagger Documentation: `/docs`
+- ReDoc Documentation: `/redoc`
+- Service Health & Concurrency Status: `/health`
+- Model Catalog & Parameter Boundaries: `/api/v1/metadata`
+
+## Simulation Engines
+
+### 1. Enhanced Geothermal Systems (EGS / GEOPHIRES v2.0)
+- **Physical Model**: Hydro-sheared fractured subsurface reservoir stimulation, coupled heat extraction decline, surface ORC/Flash conversion cycles, and discounted cash-flow techno-economics.
+- **MCP Tool**: `run_egs_simulation`
+- **REST Endpoint**: `POST /api/v1/simulate/egs`
+- **Key Parameters**:
+  - `depth_m`: float, 500.0 to 10000.0 (default: 3500.0, unit: meters TVD)
+  - `gradient_c_km`: float, 10.0 to 250.0 (default: 65.0, unit: deg C/km)
+  - `flow_rate_kg_s`: float, 1.0 to 500.0 (default: 75.0, unit: kg/s)
+  - `lifetime_years`: int, 5 to 50 (default: 30, unit: years)
+  - `plant_type`: int, 1 to 4 (default: 2; 1=Subcritical ORC, 2=Supercritical ORC, 3=Single Flash, 4=Double Flash)
+  - `end_use`: int, 1 to 2 (default: 1; 1=Electricity, 2=Direct Use Heat)
+  - `include_timeseries`: bool (default: false)
+
+### 2. Advanced Geothermal Systems (AGS / Closed-Loop GEOPHIRES-X)
+- **Physical Model**: Conductive heat extraction in sealed deep closed-loop boreholes without hydraulic stimulation, supporting Water or supercritical CO2 (sCO2) working fluids.
+- **MCP Tool**: `run_ags_simulation`
+- **REST Endpoint**: `POST /api/v1/simulate/ags`
+- **Key Parameters**:
+  - `depth_m`: float, 500.0 to 10000.0 (default: 3000.0, unit: meters TVD)
+  - `lateral_length_m`: float, 1000.0 to 20000.0 (default: 9000.0, unit: meters)
+  - `gradient_c_km`: float, 10.0 to 250.0 (default: 60.0, unit: deg C/km)
+  - `fluid`: string, `"Water"` or `"sCO2"` (default: `"Water"`)
+  - `flow_rate_kg_s`: float, 1.0 to 200.0 (default: 20.0, unit: kg/s)
+  - `configuration`: string, `"U-tube"` or `"Coaxial"` (default: `"U-tube"`)
+  - `end_use`: string, `"Electricity"` or `"Direct Use Heat"` (default: `"Electricity"`)
+  - `include_timeseries`: bool (default: false)
+
+### 3. Custom Parameter Pipeline
+- **MCP Tool**: `run_pipeline_custom`
+- **REST Endpoint**: `POST /api/v1/simulate/custom`
+- **Parameters**: `engine` (`"egs"` or `"ags"`) and `parameters` dictionary passed directly to the underlying simulation runner.
+
+### 4. Catalog Metadata
+- **MCP Tool**: `get_model_metadata`
+- **REST Endpoint**: `GET /api/v1/metadata`
+
+## Output KPIs
+
+Simulations return a structured `kpis` object and a formatted `summary_markdown` table containing:
+- `lcoe_usd_mwh`: Levelized Cost of Electricity (USD/MWh)
+- `lcoe_heat_usd_mmbtu`: Levelized Cost of Heat when running in Direct Use Heat mode (USD/MMBTU)
+- `net_power_mwe`: Net Electrical Output (MWe)
+- `net_heat_mwth`: Thermal Energy Output (MWth)
+- `total_capex_usd`: Total Capital Expenditure (USD)
+- `annual_opex_usd`: Annual Operational Cost (USD/year)
+- `produced_temp_c`: Produced Geofluid Temperature (deg C)
+- `injected_temp_c` / `surface_temp_c`: Return/Injected Temperature (deg C)
+
+## Annual Timeseries Profiles (30-Year Projections)
+
+Set `include_timeseries: true` on either EGS (`POST /api/v1/simulate/egs` / `run_egs_simulation`) or AGS (`POST /api/v1/simulate/ags` / `run_ags_simulation`) to return yearly projection arrays (`timeseries`) containing:
+- `year`: Operational year index
+- `produced_temp_c` / `reservoir_temp_c`: Annual temperature drawdown profile
+- `net_power_mwe` / `pump_power_mwe` / `net_heat_mwth`: Annual power and thermal profiles
+- `electricity_produced_gwh` / `heat_produced_gwh`: Annual cumulative energy output
+
+## Documentation & Manifests
+
+- Product Website: `https://geothermalradar.com/mcp`
+- Privacy Policy: `https://geothermalradar.com/privacy`
+- Terms of Use: `https://geothermalradar.com/terms`
+- Public Storefront Repository: `https://github.com/PasportnikovIvan/geothermal-mcp`
+- Smithery Manifest: `smithery.yaml`
+- Glama Manifest: `glama.json`
+- Official MCP Registry Manifest: `server.json`
+- OpenAI Custom GPT Action Schema: `custom_gpt_action_schema.json`

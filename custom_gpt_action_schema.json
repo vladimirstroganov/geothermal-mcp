@@ -1,0 +1,684 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Geothermal Simulation REST & MCP API",
+    "description": "Decoupled thermodynamic and techno-economic simulation service for Enhanced Geothermal Systems (EGS) and Advanced Geothermal Systems (AGS). Exposes high-performance simulation capabilities via standard REST endpoints (OpenAI Custom GPT Actions compatible) and Model Context Protocol (MCP) transports.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://mcp.geothermalradar.com",
+      "description": "Production Cloud Deployment"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Diagnostics"
+        ],
+        "summary": "Service health and concurrency status",
+        "description": "Returns service status, active simulation count, and concurrency capacity.",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metadata": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Geothermal models and parameter catalog",
+        "description": "Returns metadata detailing supported engines, parameter boundaries, and units.",
+        "operationId": "getMetadata",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulate/egs": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Execute EGS simulation",
+        "description": "Executes an Enhanced Geothermal Systems (EGS / GEOPHIRES 2) simulation.\nComputes LCOE ($/MWh), Net Power (MWe), CAPEX, OPEX, and reservoir temperatures.",
+        "operationId": "runEgsSimulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EGSSimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulate/ags": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Execute AGS / Closed-Loop simulation",
+        "description": "Executes an Advanced Geothermal Systems (AGS / GEOPHIRES-X) simulation.\nComputes closed-loop conduction heat extraction and power output.",
+        "operationId": "runAgsSimulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AGSSimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulate/custom": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Execute custom simulation with flexible parameters",
+        "description": "Executes a custom simulation against 'egs' or 'ags' using an arbitrary parameter dictionary.",
+        "operationId": "runCustomSimulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomSimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AGSSimulationRequest": {
+        "properties": {
+          "depth_m": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 500.0,
+            "title": "Depth M",
+            "description": "Target vertical depth in meters (TVD).",
+            "default": 3000.0,
+            "examples": [
+              3000.0
+            ]
+          },
+          "lateral_length_m": {
+            "type": "number",
+            "maximum": 20000.0,
+            "minimum": 1000.0,
+            "title": "Lateral Length M",
+            "description": "Horizontal lateral or loop length in meters.",
+            "default": 9000.0,
+            "examples": [
+              9000.0
+            ]
+          },
+          "gradient_c_km": {
+            "type": "number",
+            "maximum": 250.0,
+            "minimum": 10.0,
+            "title": "Gradient C Km",
+            "description": "Geothermal temperature gradient in deg C/km.",
+            "default": 60.0,
+            "examples": [
+              60.0
+            ]
+          },
+          "fluid": {
+            "type": "string",
+            "title": "Fluid",
+            "description": "Working fluid circulated in closed loop: 'Water' or 'sCO2'.",
+            "default": "Water",
+            "examples": [
+              "Water"
+            ]
+          },
+          "flow_rate_kg_s": {
+            "type": "number",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Flow Rate Kg S",
+            "description": "Circulation flow rate in kg/s.",
+            "default": 20.0,
+            "examples": [
+              20.0
+            ]
+          },
+          "configuration": {
+            "type": "string",
+            "title": "Configuration",
+            "description": "Closed-loop borehole architecture: 'U-tube' or 'Coaxial'.",
+            "default": "U-tube",
+            "examples": [
+              "U-tube"
+            ]
+          },
+          "end_use": {
+            "type": "string",
+            "title": "End Use",
+            "description": "Application mode: 'Electricity' or 'Direct Use Heat'.",
+            "default": "Electricity",
+            "examples": [
+              "Electricity"
+            ]
+          },
+          "include_timeseries": {
+            "type": "boolean",
+            "title": "Include Timeseries",
+            "description": "Whether to return timeseries vectors of heat, power, and temperature decline.",
+            "default": false,
+            "examples": [
+              false
+            ]
+          },
+          "timeout_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 600.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Seconds",
+            "description": "Subprocess calculation timeout in seconds.",
+            "default": 120.0,
+            "examples": [
+              120.0
+            ]
+          }
+        },
+        "type": "object",
+        "title": "AGSSimulationRequest",
+        "description": "Input parameters for Advanced Geothermal Systems (AGS / Closed-Loop) simulation."
+      },
+      "CustomSimulationRequest": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "description": "Simulation engine to execute: 'egs' or 'ags'.",
+            "default": "egs",
+            "examples": [
+              "egs"
+            ]
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameters",
+            "description": "Arbitrary parameter key-value pairs passed directly to the simulation engine.",
+            "examples": [
+              {
+                "depth": 3500,
+                "flow_rate": 75,
+                "gradient": 65
+              }
+            ]
+          },
+          "timeout_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 600.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Seconds",
+            "description": "Execution timeout in seconds.",
+            "default": 120.0,
+            "examples": [
+              120.0
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "parameters"
+        ],
+        "title": "CustomSimulationRequest",
+        "description": "Input payload for custom or advanced simulation runs."
+      },
+      "EGSSimulationRequest": {
+        "properties": {
+          "depth_m": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 500.0,
+            "title": "Depth M",
+            "description": "Target reservoir depth in meters (TVD).",
+            "default": 3500.0,
+            "examples": [
+              3500.0
+            ]
+          },
+          "gradient_c_km": {
+            "type": "number",
+            "maximum": 250.0,
+            "minimum": 10.0,
+            "title": "Gradient C Km",
+            "description": "Geothermal temperature gradient in deg C/km.",
+            "default": 65.0,
+            "examples": [
+              65.0
+            ]
+          },
+          "flow_rate_kg_s": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Flow Rate Kg S",
+            "description": "Production well circulation flow rate in kg/s.",
+            "default": 75.0,
+            "examples": [
+              75.0
+            ]
+          },
+          "lifetime_years": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 5.0,
+            "title": "Lifetime Years",
+            "description": "Economic operational lifetime of the project in years.",
+            "default": 30,
+            "examples": [
+              30
+            ]
+          },
+          "plant_type": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Plant Type",
+            "description": "Power plant conversion cycle: 1=Subcritical ORC, 2=Supercritical ORC, 3=Single Flash, 4=Double Flash.",
+            "default": 2,
+            "examples": [
+              2
+            ]
+          },
+          "end_use": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "End Use",
+            "description": "Application mode: 1=Electricity generation, 2=Direct Use Heat.",
+            "default": 1,
+            "examples": [
+              1
+            ]
+          },
+          "include_timeseries": {
+            "type": "boolean",
+            "title": "Include Timeseries",
+            "description": "Whether to return 30-year timeseries vectors of power, temperature, and cash flow.",
+            "default": false,
+            "examples": [
+              false
+            ]
+          },
+          "timeout_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 600.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Seconds",
+            "description": "Subprocess calculation timeout in seconds.",
+            "default": 120.0,
+            "examples": [
+              120.0
+            ]
+          }
+        },
+        "type": "object",
+        "title": "EGSSimulationRequest",
+        "description": "Input parameters for Enhanced Geothermal Systems (EGS) simulation."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Operational health status.",
+            "default": "healthy"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Service semantic version.",
+            "default": "1.0.0"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "description": "Service name.",
+            "default": "Geothermal Dual REST & MCP Service"
+          },
+          "active_simulations": {
+            "type": "integer",
+            "title": "Active Simulations",
+            "description": "Current count of running simulation subprocesses."
+          },
+          "max_concurrency": {
+            "type": "integer",
+            "title": "Max Concurrency",
+            "description": "Maximum parallel simulation subprocess semaphore capacity."
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp",
+            "description": "UTC timestamp of the health check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_simulations",
+          "max_concurrency",
+          "timestamp"
+        ],
+        "title": "HealthResponse",
+        "description": "Health check status and service diagnostics."
+      },
+      "MetadataResponse": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "engines": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Engines"
+          },
+          "physical_units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Physical Units"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "References"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service",
+          "version",
+          "engines",
+          "physical_units",
+          "references"
+        ],
+        "title": "MetadataResponse",
+        "description": "Metadata detailing supported engines, parameter bounds, and physical units."
+      },
+      "SimulationResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "True if simulation succeeded without error."
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "description": "Engine used: 'egs' or 'ags'."
+          },
+          "kpis": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Kpis",
+            "description": "Key thermodynamic and techno-economic indicators."
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameters",
+            "description": "Parameters used during execution."
+          },
+          "summary_markdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Markdown",
+            "description": "Human-readable markdown summary formatted for AI agents and chat interfaces."
+          },
+          "timeseries": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeseries",
+            "description": "Annual projection timeseries records (list of yearly objects) if requested."
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata",
+            "description": "Execution metadata including runtime, timestamp, and version."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error message if execution failed."
+          },
+          "violations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Violations",
+            "description": "Validation violations if input was rejected."
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "engine",
+          "kpis",
+          "parameters"
+        ],
+        "title": "SimulationResponse",
+        "description": "Standardized result schema for all geothermal simulation requests."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
