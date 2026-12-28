@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "websiteUrl": "https://geothermalradar.com/mcp",
   "repository": {
-    "url": "https://github.com/PasportnikovIvan/geothermal-mcp",
+    "url": "https://github.com/vladimirstroganov/geothermal-mcp",
     "source": "github"
   },
   "license": "MIT",

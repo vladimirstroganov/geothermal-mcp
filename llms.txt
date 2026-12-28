@@ -78,7 +78,7 @@ Set `include_timeseries: true` on either EGS (`POST /api/v1/simulate/egs` / `run
 - Product Website: `https://geothermalradar.com/mcp`
 - Privacy Policy: `https://geothermalradar.com/privacy`
 - Terms of Use: `https://geothermalradar.com/terms`
-- Public Storefront Repository: `https://github.com/PasportnikovIvan/geothermal-mcp`
+- Public Storefront Repository: `https://github.com/vladimirstroganov/geothermal-mcp`
 - Smithery Manifest: `smithery.yaml`
 - Glama Manifest: `glama.json`
 - Official MCP Registry Manifest: `server.json`

@@ -5,7 +5,7 @@ version: 1.0.0
 description: Professional thermodynamic and techno-economic simulation engine for Enhanced Geothermal Systems (EGS) and Advanced Geothermal Systems (AGS / Closed-Loop).
 author: Geothermal Radar Team
 homepage: https://geothermalradar.com/mcp
-repository: https://github.com/PasportnikovIvan/geothermal-mcp
+repository: https://github.com/vladimirstroganov/geothermal-mcp
 license: MIT
 keywords:
   - geothermal
